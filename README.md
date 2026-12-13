@@ -6,7 +6,27 @@
 
 项目介绍视频可使用[推广口播与配画面建议](docs/推广口播.md)，通过真实剪辑前后对比展示语义剪口、概念可视化与连续衔接。
 
-[下载 v3.2.0](https://github.com/z153921874-lang/agancutskills/releases/tag/v3.2.0) · [技能入口](skills/talking-head-editor/SKILL.md) · [功能与边界](skills/talking-head-editor/references/capabilities.md) · [反馈与需求](https://github.com/z153921874-lang/agancutskills/issues)
+[下载 v3.5.0](https://github.com/z153921874-lang/agancutskills/releases/download/v3.5.0/agancutskills-v3.5.0.zip) · [发布记录](https://github.com/z153921874-lang/agancutskills/releases/tag/v3.5.0) · [技能入口](skills/talking-head-editor/SKILL.md) · [功能与边界](skills/talking-head-editor/references/capabilities.md) · [反馈与需求](https://github.com/z153921874-lang/agancutskills/issues)
+
+## v3.5.0 · 口播动效与叙事节奏
+
+从[三条《反解》的原片时间点和同一句三种剪法](skills/talking-head-editor/references/fan-jie-rhythm.md)选一个段落，复制[可修改的分镜与复盘模板](skills/talking-head-editor/references/fan-jie-workbook.md)到项目。替换台词、物件和动作，逐段保留自己的调整。
+
+| 需要观众看懂什么 | 可以借用的剪法 |
+|---|---|
+| 预期为什么落空 | 《反解》让大数字接上资料里同色的反差信息 |
+| 哪一步出了问题 | 《反解2》让同一张照片退成流程起点，跟随原声换焦点 |
+| 一个反常结果说明什么 | 《反解3》用生活动作演出限制，突然揭晓，再回原始证据 |
+
+- **一句话里何时动**　分开标记信息首次可读、动作停稳和退出。让原话先站住，再揭示讲述者的推断。
+- **同一镜头怎样讲下一步**　实物可以从主画面退成流程节点。后面再出现时，要能认出它，还要多看懂一件事。
+- **怎样复查**　给 [整片计划](skills/talking-head-editor/references/editorial-plan.md#可选的画面节奏检查) 加可选的 `beats`，检查提前揭示、稳定阅读时间与回调对象。用现有审片页回放，记录需要改的片段。工具检查人工标记的计划，不能自动听出重音或评价美感。
+
+可以直接这样调用
+
+> 用 $talking-head-editor 按《反解3》的节奏剪这段口播。保留原声，用一个生活场景把误解讲清，再回到原始证据。检查推断出现得是否过早，给结论留出读完的时间。
+
+## 以往更新
 
 **v3.2.0** 补强低清素材处理、人物安全取景和诗画叙事：先比较相同帧，控制人物放大；按机位配置人像；核实作者、具体作品名和口述用字，再把诗句与对应意象合成。保留素材质感与段落编排、人物透明层及左右调度。规则见[画质与诗画返修](skills/talking-head-editor/references/quality-poetry-direction.md)，配套工具只做已描述的本地处理，不附带模型、字体、账号或用户媒体。
 
@@ -83,7 +103,7 @@ python skills/talking-head-editor/scripts/render.py --plan examples/plan.json --
 
 ## 当前边界
 
-- Skill 版本为 v3.2.0；基础渲染器仍为 v2.7，独立合成模块与制作规则不增加基础 JSON 字段。画质与诗画工具由宿主助手按任务组合调用。
+- Skill 版本为 v3.5.0。基础渲染器仍为 v2.7。画面节奏标记只属于整片审片计划，画质与诗画工具由宿主助手按任务组合调用。
 - 识别、跟踪和人物抠像是可选能力，需要模型与环境；复杂遮挡和发丝不保证稳定。
 - AI 图片加二维推拉不等于生成式视频；没有自动真 3D 或恢复参考片工程的能力。
 - 选帧和音量检查不等于完整审片与试听。仍需校对原话、素材关系、字幕和声音。

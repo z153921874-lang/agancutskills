@@ -64,3 +64,32 @@ python <skill>/scripts/plan_editorial.py --plan <project>/editorial-plan.json --
 修改计划后输出新版本，再重新生成审片目录；导出记录绑定原视频与计划哈希，不沿用旧文件的通过状态。读取审片记录时先核对哈希，再处理需修改项目；不能把页面里用户选了通过当成自动审美/声学测量。
 
 没有可用的主观试听能力时，继续完成规划、合成和技术检查，并明确哪些听觉项目仍待审；不默认要求用户逐段批准才能继续工作。生成一份待审清单本身不算完成听觉验收。
+
+## 可选的画面节奏检查
+
+要检查原话和推断的先后、证据出现时机、运动后的可读时间、旧对象是否带着新信息回来时，按[三条参考的剪法](fan-jie-rhythm.md)挑出需要判断的地方。在 `plan_editorial.py` 的计划根对象加入 `beats` 数组即可。下例是一个独立的 6 秒计划。源映射用 `[{"source":"demo.mp4","source_start":0,"source_end":6,"output_start":0,"output_end":6}]`。
+
+```json
+{
+  "fps": 30, "duration": 6,
+  "scenes": [
+    {"id":"parcel","start":0,"end":6,"role":"comparison","assets":["notice","thought"],
+     "takeaway":"晚到一天仍有中转记录","focus":"同一物流通知","entry":"先给通知","exit":"回到回答"}
+  ],
+  "beats": [
+    {"id":"late","scene":"parcel","asset":"notice","kind":"quote","action":"圈出一天",
+     "spoken":0.3,"reveal":0.3,"settled":0.6,"end":2.2,"min_hold":1.0},
+    {"id":"lost","scene":"parcel","asset":"thought","kind":"inference","action":"标为我的猜测",
+     "spoken":2.4,"reveal":2.4,"settled":2.7,"end":4.0,"min_hold":0.8},
+    {"id":"scan","scene":"parcel","asset":"notice","kind":"callback","from":"late","action":"露出新的中转记录",
+     "spoken":4.1,"reveal":4.1,"settled":4.55,"end":6.0}
+  ]
+}
+```
+
+- `beats` 使用**成片秒**，不可直接填源片词时间。按 `reveal` 排序，区间左闭右开，允许原话和推断并列。每个 `id` 唯一，`scene` 和 `asset` 指向已登记的分镜和该分镜的素材。一个事件的语义锚点和显示区间都在同一分镜内。可把连续动作划为同一个语义分镜。
+- `spoken` 是开始说到该信息的时刻，`reveal` 是该内容首次可辨的时刻，`settled` 是位置和文字稳定的时刻，`end` 是退出或失去可读性的时刻。`action` 记录动作与预期。时间用原声、校对字幕或抽帧估算时，在动作里注明依据。字段按首个不早于给定时间的输出帧计算。
+- `kind` 取 `setup`、`quote`、`inference`、`evidence`、`result` 或 `callback`。情境可提前铺底。其余提前超过一帧默认提示复核。推断过早会报 `early_inference`。可将上述第二项的 `reveal` 改为 1.5 试验。仅当结果有已停稳的前序依据，且用 `from` 指向它并填写 `reason` 时，才把提前原因交给人工复核，不另报警。
+- 回调要用 `from` 指向前面已经出现的那一项。换素材会报 `changed_object`，动作说明相同会报 `repeated_action`。旧物提前出现的 `callback_lead` 提醒你区分铺垫和提前泄露新关系。同一实物的两个机位也可能合理，需看内容判断。
+- `min_hold` 可选，按本次阅读任务设定稳定时间。停稳后不足该时长或连一帧都没有时提示 `short_stable_hold`。不把进场时间算作稳定时间。
+- 查看 `review.json` 中的 `beats`、`warnings` 和审片队列，提供视频会在网页中生成相应检查项。`lead_frames` 为正表示画面领先，`stable_frames` 表示停稳帧数。它们来自人工计划，工具不分析像素、音高或发音。检查不增加 `emphasis.json` 叠字，不修改渲染器 JSON。省略 `beats` 沿用原流程。

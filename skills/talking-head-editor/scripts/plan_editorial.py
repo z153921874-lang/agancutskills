@@ -23,6 +23,81 @@ def required(row,key):
     return value
 
 
+def review_beats(beats, scenes, fps, warnings, item):
+    """Review manually annotated transitions in output seconds, not source cues."""
+    if not isinstance(beats, list):
+        raise ValueError('beats must be a list')
+    labels = {'setup': '建立情境', 'quote': '原话', 'inference': '推断',
+              'evidence': '证据', 'result': '结果', 'callback': '回调'}
+    seen = {}
+    previous = -1
+    rows = []
+    # First displayed frame at or after each timestamp. End is exclusive.
+    def tick(t):
+        return math.ceil(t * fps - 1e-7)
+    for beat in beats:
+        if not isinstance(beat, dict):
+            raise ValueError('Each beat must be an object')
+        key = required(beat, 'id')
+        scene = scenes.get(required(beat, 'scene'))
+        asset = required(beat, 'asset')
+        kind = required(beat, 'kind')
+        action = required(beat, 'action')
+        if key in seen or kind not in labels:
+            raise ValueError(f'{key}: duplicate id or invalid beat kind')
+        if scene is None or asset not in scene.get('assets', []):
+            raise ValueError(f'{key}: asset must belong to the named scene')
+        spoken, reveal, settled, end = [number(beat.get(k)) for k in
+                                       ('spoken', 'reveal', 'settled', 'end')]
+        minimum = number(beat.get('min_hold', 0))
+        if not (scene['start'] <= spoken < scene['end'] and
+                scene['start'] <= reveal <= settled < end <= scene['end']
+                and reveal >= previous and minimum >= 0):
+            raise ValueError(f'{key}: invalid beat order, scene bounds or minimum hold')
+        previous = reveal
+        first, stable, stop = map(tick, (reveal, settled, end))
+        if first >= stop:
+            raise ValueError(f'{key}: no visible frame')
+        reference = None
+        if 'from' in beat or kind == 'callback':
+            reference = seen.get(required(beat, 'from'))
+            if not reference or reference['reveal_frame'] >= first:
+                raise ValueError(f'{key}: from must reference an earlier beat')
+        notes = []
+        def warn(code, message):
+            warnings.append({'beat': key, 'code': code, 'message': message})
+            notes.append(message)
+        if kind == 'callback' and reference['asset'] != asset:
+            warn('changed_object', '回调换了素材标识，请确认观众仍能认出原对象。')
+        if kind == 'callback' and reference['action'].strip() == action.strip():
+            warn('repeated_action', '回调的动作说明与首次相同，请核对新增信息。')
+        lead = tick(spoken) - first
+        lead_note = ''
+        if lead > 1 and kind != 'setup':
+            reason = beat.get('reason')
+            if (kind == 'result' and reference and reference['settled_frame'] < first
+                    and reference['stable_frames'] > 0
+                    and isinstance(reason, str) and reason.strip()):
+                lead_note = '提前揭示的依据待复核。' + reason
+            elif kind == 'inference':
+                warn('early_inference', '推断提前可读，核对是否会被误认成他人的原话。')
+            elif kind == 'callback':
+                warn('callback_lead', '旧对象提前回到画面，核对它是否只在铺垫，还是已揭晓新的关系。')
+            else:
+                warn('early_reveal', '新信息先于对应说法出现，检查已有线索和揭示时机。')
+        hold = stop - stable
+        if hold == 0 or hold < tick(minimum):
+            warn('short_stable_hold', '停稳后的可读帧不足，请提前结束运动、精简文字或延后退出。')
+        row = dict(beat, reveal_frame=first, settled_frame=stable, end_frame=stop,
+                   lead_frames=lead, stable_frames=hold)
+        rows.append(row)
+        seen[key] = row
+        check = f'{action.rstrip("。")}。停稳后 {hold} 帧。' + lead_note + ''.join(notes)
+        item('beat:' + key, 'beat', min(spoken, reveal) - .35, max(spoken, end) + .25,
+             labels[kind] + ' · ' + key, check)
+    return rows
+
+
 def analyze(plan,mapping):
     fps=number(plan['fps']);duration=number(plan['duration'])
     if not 1<=fps<=120 or duration<=0:raise ValueError('Invalid fps or duration')
@@ -103,8 +178,12 @@ def analyze(plan,mapping):
         item('cue:'+key,'timing',start-.5,end+.5,'回听关键词入场前后；核对原话、重音与字幕',text+'；定位依据：'+basis)
     for i,m in enumerate(mapping[1:],1):
         t=m['output_start'];item('cut:'+str(i),'listening',t-.45,t+.75,'试听剪口两侧，检查切字、呼吸、语气与背景声突变','接点自然，词句完整；需要时保留更多原声')
+    beats = review_beats(plan.get('beats', []), index, fps, warnings, item)
     item('full','full_review',0,duration,'完整连续观看和试听，短窗检查不能代替整片','检查信息推进、整体节奏、声音和结尾完整性')
-    return {'version':'2.9','duration':duration,'fps':fps,'scenes':scenes,'cues':resolved,'emphasis_texts':texts,'warnings':warnings,'review_queue':queue,'review_status':'pending','limitations':['Explicit editorial plan; no automatic semantic or prosody detection.','Generated checks never imply human listening or visual approval.']}
+    report = {'version':'2.9','duration':duration,'fps':fps,'scenes':scenes,'cues':resolved,'emphasis_texts':texts,'warnings':warnings,'review_queue':queue,'review_status':'pending','limitations':['Explicit editorial plan; no automatic semantic or prosody detection.','Generated checks never imply human listening or visual approval.']}
+    if beats:
+        report.update(version='3.5', beats=beats)
+    return report
 
 
 def review_html(report,video,media_url=None):
