@@ -1,4 +1,4 @@
 interface:
   display_name: "AGANCUT 口播精剪"
-  short_description: "按语义和重音精剪口播，用动效讲清转折、证据和结论，复核阅读节奏"
-  default_prompt: "使用 $talking-head-editor 精剪这段口播，先看适用的剪辑记忆。按原话和人物反应安排镜头，解释段选用《反解》系列的剪法，留下可修改的分镜和本次反馈。"
+  short_description: "按原声剪口播，结合《精剪》的人物反应、《反解》的分镜和《小普》的排版动效"
+  default_prompt: "使用 $talking-head-editor 精剪这段口播。保留人物的自然反应，按《反解》安排解释画面，参考《小普》确定文字的阅读顺序。保留可改分镜，复核重点词的揭晓和停稳时机。"

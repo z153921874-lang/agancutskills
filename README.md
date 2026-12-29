@@ -6,7 +6,17 @@
 
 项目介绍视频可使用[推广口播与配画面建议](docs/推广口播.md)，通过真实剪辑前后对比展示语义剪口、概念可视化与连续衔接。
 
-[下载 v3.5.0](https://github.com/z153921874-lang/agancutskills/releases/download/v3.5.0/agancutskills-v3.5.0.zip) · [发布记录](https://github.com/z153921874-lang/agancutskills/releases/tag/v3.5.0) · [技能入口](skills/talking-head-editor/SKILL.md) · [功能与边界](skills/talking-head-editor/references/capabilities.md) · [反馈与需求](https://github.com/z153921874-lang/agancutskills/issues)
+[下载 v3.6.0](https://github.com/z153921874-lang/agancutskills/releases/download/v3.6.0/agancutskills-v3.6.0.zip) · [发布记录](https://github.com/z153921874-lang/agancutskills/releases/tag/v3.6.0) · [技能入口](skills/talking-head-editor/SKILL.md) · [功能与边界](skills/talking-head-editor/references/capabilities.md) · [反馈与需求](https://github.com/z153921874-lang/agancutskills/issues)
+
+## v3.6.0 · 一句话里，先看人、看物还是读字？
+
+「物流只说包裹晚到了一天。我却想，是不是弄丢了？」如果笑点在说话人的反应，先让观众看那一眼。如果要区分事实和猜测，上方保留原通知，下方等说到「弄丢了」再给带问号的短句。新中转记录出现时，回到同一个单号。
+
+- [《小普》的字体、排版与动效](skills/talking-head-editor/references/xiaopu-typography.md)结合《精剪》的人物表达和《反解》的物件叙事，区分递进、纠错、并列与因果。短标题的字形、配色和时长都能改。
+- [可复制的分镜表](skills/talking-head-editor/references/fan-jie-workbook.md#文字和画面怎样交接)让你按句记录哪个词揭晓、何时读清、何时停稳、旧信息何时退出。
+- [六秒节奏示例](skills/talking-head-editor/references/xiaopu-typography.md#检查能否读完)可用原有计划检查器复核推断提前、阅读时间不足与回调对象变化。
+
+> 用 $talking-head-editor 剪这段口播。保留原声，给我同一句的表情版和重点字版分镜，注明观众什么时候才能读到答案。
 
 ## v3.5.0 · 口播动效与叙事节奏
 
@@ -70,11 +80,9 @@ v3.0.2项目候选为38.04秒、720×1280、25fps，完成全片解码、29个�
 
 ## 安装与使用
 
-1. 下载仓库 ZIP 并解压，或执行 `git clone https://github.com/z153921874-lang/agancutskills.git`。
-2. 将 `skills/talking-head-editor` 整个目录放入助手的 skills 目录。Codex 的个人技能通常放在 `~/.codex/skills/`，自定义 `CODEX_HOME` 时使用对应目录。
-3. 在新任务中调用 `$talking-head-editor`，给出本地口播路径与需求。
-
-例如：
+1. 下载 [v3.6.0 压缩包](https://github.com/z153921874-lang/agancutskills/releases/download/v3.6.0/agancutskills-v3.6.0.zip) 并解压，或执行 `git clone https://github.com/z153921874-lang/agancutskills.git`。
+2. 复制整个 `skills/talking-head-editor` 目录。个人跨项目使用时放到 `~/.agents/skills/`，仅在某个项目使用时放到该项目的 `.agents/skills/`。如果已经能调用同名技能，先备份并更新现有副本，避免重复安装。详见 [Codex 技能指南](https://developers.openai.com/codex/skills/)。
+3. 在新任务中调用 `$talking-head-editor`，给出口播素材路径与要求。个人笔记和媒体由使用者按需提供，通用剪法与模板可独立使用。
 
 > 使用 $talking-head-editor 剪辑这段口播。先按原话梳理信息，再设计关键词、相关实拍素材和抽象概念的示意画面。真人段保留表情，避免每句话都加大标题。检查代表段后完成成片，并附上素材来源。
 
@@ -103,7 +111,7 @@ python skills/talking-head-editor/scripts/render.py --plan examples/plan.json --
 
 ## 当前边界
 
-- Skill 版本为 v3.5.0。基础渲染器仍为 v2.7。画面节奏标记只属于整片审片计划，画质与诗画工具由宿主助手按任务组合调用。
+- Skill 版本为 v3.6.0。基础渲染器仍为 v2.7。画面节奏标记只属于整片审片计划，画质与诗画工具由宿主助手按任务组合调用。
 - 识别、跟踪和人物抠像是可选能力，需要模型与环境；复杂遮挡和发丝不保证稳定。
 - AI 图片加二维推拉不等于生成式视频；没有自动真 3D 或恢复参考片工程的能力。
 - 选帧和音量检查不等于完整审片与试听。仍需校对原话、素材关系、字幕和声音。
